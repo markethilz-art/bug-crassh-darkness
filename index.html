@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#000000">
+    <title>Bug Crash Darkness</title>
+    <style>
+        /* Reset dan gaya dasar */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Splash screen minimal */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeOut 0.5s ease 1.5s forwards;
+        }
+        
+        .splash-logo {
+            color: #9C27B0;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        @keyframes fadeOut {
+            to { opacity: 0; visibility: hidden; }
+        }
+        
+        /* Halaman login */
+        #login-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 900;
+        }
+        
+        .login-container {
+            background-color: #111111;
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid #333333;
+        }
+        
+        .login-title {
+            color: #9C27B0;
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-label {
+            display: block;
+            color: #9C27B0;
+            margin-bottom: 8px;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: #222222;
+            border: 1px solid #333333;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 16px;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: #9C27B0;
+        }
+        
+        .login-button {
+            width: 100%;
+            padding: 14px;
+            background-color: #9C27B0;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .login-button:hover {
+            background-color: #7b1fa2;
+        }
+        
+        /* Halaman utama */
+        #main-page {
+            padding: 20px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        /* Header dengan foto dan judul */
+        .app-header {
+            text-align: center;
+            margin: 10px 0 30px 0;
+            width: 100%;
+        }
+        
+        .app-logo {
+            width: 150px;
+            height: 150px;
+            border-radius: 20px;
+            object-fit: cover;
+            border: 3px solid #9C27B0;
+            box-shadow: 0 0 20px rgba(156, 39, 176, 0.3);
+            margin-bottom: 20px;
+        }
+        
+        .app-title {
+            color: #9C27B0;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(156, 39, 176, 0.5);
+        }
+        
+        .app-subtitle {
+            color: #aaaaaa;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+        
+        /* Form input target */
+        .target-section {
+            width: 100%;
+            max-width: 500px;
+            background-color: #111111;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid #333333;
+        }
+        
+        .section-title {
+            color: #9C27B0;
+            font-size: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .number-input {
+            width: 100%;
+            padding: 15px;
+            background-color: #222222;
+            border: 1px solid #333333;
+            border-radius: 10px;
+            color: #ffffff;
+            font-size: 18px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        /* Pilihan bug */
+        .bug-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        @media (min-width: 480px) {
+            .bug-options {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .bug-option {
+            padding: 15px;
+            background-color: #222222;
+            border: 2px solid #333333;
+            border-radius: 10px;
+            color: #ffffff;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .bug-option:hover {
+            background-color: #333333;
+        }
+        
+        .bug-option.selected {
+            background-color: rgba(156, 39, 176, 0.2);
+            border-color: #9C27B0;
+            color: #9C27B0;
+            font-weight: bold;
+        }
+        
+        /* Tombol eksekusi */
+        .execute-button {
+            width: 100%;
+            padding: 16px;
+            background-color: #9C27B0;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .execute-button:hover {
+            background-color: #7b1fa2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(123, 31, 162, 0.3);
+        }
+        
+        .execute-button:active {
+            transform: translateY(0);
+        }
+        
+        /* Hasil eksekusi */
+        .result-section {
+            width: 100%;
+            max-width: 500px;
+            background-color: #111111;
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            border: 1px solid #333333;
+            display: none;
+        }
+        
+        .result-title {
+            color: #9C27B0;
+            font-size: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .result-content {
+            color: #ffffff;
+            font-size: 16px;
+            line-height: 1.5;
+            text-align: center;
+            padding: 15px;
+            background-color: #222222;
+            border-radius: 10px;
+        }
+        
+        /* Footer */
+        .app-footer {
+            margin-top: 40px;
+            color: #666666;
+            text-align: center;
+            font-size: 14px;
+            padding: 20px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- Splash Screen -->
+    <div id="splash-screen">
+        <div class="splash-logo">Bug Crash Darkness</div>
+    </div>
+
+    <!-- Halaman Login -->
+    <div id="login-page">
+        <div class="login-container">
+            <h1 class="login-title">Bug Crash Darkness</h1>
+            
+            <div class="input-group">
+                <label class="input-label">Username</label>
+                <input type="text" id="username" class="input-field" placeholder="Masukkan username" autocomplete="off">
+            </div>
+            
+            <div class="input-group">
+                <label class="input-label">Password</label>
+                <input type="password" id="password" class="input-field" placeholder="Masukkan password" autocomplete="off">
+            </div>
+            
+            <button id="login-btn" class="login-button">MASUK KE APLIKASI</button>
+        </div>
+    </div>
+
+    <!-- Halaman Utama -->
+    <div id="main-page">
+        <div class="app-header">
+            <!-- Foto di atas tulisan -->
+            <img src="19585e4d00cfcb624159f68346ae88b6.jpg" alt="Logo Bug Crash Darkness" class="app-logo" id="app-logo">
+            <h1 class="app-title">Bug Crash Darkness</h1>
+            <p class="app-subtitle">Tools Bug Android Premium</p>
+        </div>
+        
+        <div class="target-section">
+            <h2 class="section-title">Masukan Nomor Target</h2>
+            <input type="text" id="target-number" class="number-input" placeholder="Contoh: 081234567890" maxlength="15">
+            
+            <h2 class="section-title" style="margin-top: 25px;">Pilih Jenis Bug</h2>
+            <div class="bug-options">
+                <div class="bug-option" data-value="bug-crash">Bug Crash</div>
+                <div class="bug-option" data-value="bug-delay-invis">Bug Delay Invis</div>
+                <div class="bug-option" data-value="bug-xzx">Bug XZX</div>
+                <div class="bug-option" data-value="bug-auto-c1">Bug Auto C1</div>
+            </div>
+            
+            <button id="execute-btn" class="execute-button">EKSEKUSI BUG</button>
+        </div>
+        
+        <div class="result-section" id="result-section">
+            <h2 class="result-title">Hasil Eksekusi</h2>
+            <div class="result-content" id="result-content">
+                Hasil akan ditampilkan di sini...
+            </div>
+        </div>
+        
+        <div class="app-footer">
+            Aplikasi Bug Crash Darkness v2.0<br>
+            Berjalan 100% offline • Aman • Terpercaya
+        </div>
+    </div>
+
+    <script>
+        // Fungsi untuk menampilkan/menyembunyikan halaman
+        function showPage(pageId) {
+            document.querySelectorAll('div[id$="page"]').forEach(page => {
+                page.style.display = 'none';
+            });
+            document.getElementById(pageId).style.display = 'flex';
+        }
+
+        // Saat halaman dimuat
+        window.addEventListener('DOMContentLoaded', () => {
+            // Otomatis hilangkan splash screen setelah 2 detik
+            setTimeout(() => {
+                document.getElementById('splash-screen').style.display = 'none';
+                
+                // Cek apakah sudah login
+                const isLoggedIn = localStorage.getItem('bugAppLoggedIn') === 'true';
+                if (isLoggedIn) {
+                    showPage('main-page');
+                } else {
+                    showPage('login-page');
+                }
+            }, 2000);
+            
+            // Handle error jika foto tidak ditemukan
+            document.getElementById('app-logo').addEventListener('error', function() {
+                console.log('Foto tidak ditemukan, menggunakan placeholder...');
+                this.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgdmlld0JveD0iMCAwIDE1MCAxNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxNTAiIGhlaWdodD0iMTUwIiByeD0iMjAiIGZpbGw9IiMxMTExMTEiLz4KPHRleHQgeD0iNzUiIHk9Ijc1IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjQiIGZpbGw9IiM5QzI3QjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIiBmb250LXdlaWdodD0iYm9sZCI+QkNEPC90ZXh0Pgo8dGV4dCB4PSI3NSIgeT0iMTAwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiIGZpbGw9IiM5QzI3QjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGR5PSIuM2VtIj5CdWcgQ3Jhc2g8L3RleHQ+Cjwvc3ZnPg==';
+            });
+        });
+
+        // Fungsi login
+        document.getElementById('login-btn').addEventListener('click', () => {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value.trim();
+            
+            if (username === '' || password === '') {
+                alert('Username dan password harus diisi!');
+                return;
+            }
+            
+            // Simpan status login
+            localStorage.setItem('bugAppLoggedIn', 'true');
+            localStorage.setItem('bugAppUsername', username);
+            
+            // Pindah ke halaman utama
+            showPage('main-page');
+        });
+
+        // Fungsi pilihan bug
+        let selectedBug = null;
+        document.querySelectorAll('.bug-option').forEach(option => {
+            option.addEventListener('click', () => {
+                // Hapus seleksi sebelumnya
+                document.querySelectorAll('.bug-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Tambahkan seleksi baru
+                option.classList.add('selected');
+                selectedBug = option.getAttribute('data-value');
+            });
+        });
+
+        // Fungsi eksekusi bug
+        document.getElementById('execute-btn').addEventListener('click', () => {
+            const targetNumber = document.getElementById('target-number').value.trim();
+            
+            if (targetNumber === '') {
+                alert('Harap masukkan nomor target terlebih dahulu!');
+                return;
+            }
+            
+            if (!selectedBug) {
+                alert('Harap pilih jenis bug terlebih dahulu!');
+                return;
+            }
+            
+            // Validasi nomor (hanya angka, 10-15 digit)
+            if (!/^\d{10,15}$/.test(targetNumber)) {
+                alert('Nomor target harus berupa angka (10-15 digit)!');
+                return;
+            }
+            
+            // Tampilkan hasil
+            const resultSection = document.getElementById('result-section');
+            const resultContent = document.getElementById('result-content');
+            
+            // Nama bug dalam format yang lebih baik
+            const bugNames = {
+                'bug-crash': 'Bug Crash',
+                'bug-delay-invis': 'Bug Delay Invis', 
+                'bug-xzx': 'Bug XZX',
+                'bug-auto-c1': 'Bug Auto C1'
+            };
+            
+            // Detail setiap bug
+            const bugDetails = {
+                'bug-crash': 'Menyebabkan aplikasi target crash berulang kali hingga tidak dapat digunakan.',
+                'bug-delay-invis': 'Memperlambat respons aplikasi target secara tidak terlihat.',
+                'bug-xzx': 'Mengacaukan sistem cache dan memori pada aplikasi target.',
+                'bug-auto-c1': 'Memicu restart otomatis pada aplikasi target setiap kali dibuka.'
+            };
+            
+            // Animasi loading
+            resultContent.innerHTML = `
+                <div style="padding: 20px;">
+                    <div style="margin-bottom: 15px; font-weight: bold; color: #9C27B0;">
+                        ⚡ Menjalankan ${bugNames[selectedBug]}...
+                    </div>
+                    <div style="height: 4px; background: #333; border-radius: 2px; overflow: hidden;">
+                        <div id="progress-bar" style="width: 0%; height: 100%; background: #9C27B0; transition: width 0.5s;"></div>
+                    </div>
+                    <div id="progress-text" style="margin-top: 10px; font-size: 14px; color: #aaa;">
+                        Menginisialisasi sistem...
+                    </div>
+                </div>
+            `;
+            
+            resultSection.style.display = 'block';
+            
+            // Simulasi proses eksekusi
+            const steps = [
+                'Menginisialisasi sistem...',
+                'Menghubungkan ke target...',
+                'Mengirim payload bug...',
+                'Menunggu konfirmasi...',
+                'Proses berhasil!'
+            ];
+            
+            let currentStep = 0;
+            const progressInterval = setInterval(() => {
+                currentStep++;
+                if (currentStep <= steps.length) {
+                    document.getElementById('progress-text').textContent = steps[currentStep - 1];
+                    const progress = (currentStep / steps.length) * 100;
+                    document.getElementById('progress-bar').style.width = `${progress}%`;
+                    
+                    if (currentStep === steps.length) {
+                        clearInterval(progressInterval);
+                        
+                        // Tampilkan hasil akhir
+                        setTimeout(() => {
+                            resultContent.innerHTML = `
+                                <div style="padding: 15px;">
+                                    <div style="color: #4CAF50; font-size: 24px; margin-bottom: 10px;">✓</div>
+                                    <div style="font-weight: bold; margin-bottom: 10px; color: #9C27B0;">
+                                        BUG BERHASIL DIEKSEKUSI
+                                    </div>
+                                    <div style="margin-bottom: 8px;">
+                                        <strong>Target:</strong> ${targetNumber}
+                                    </div>
+                                    <div style="margin-bottom: 8px;">
+                                        <strong>Jenis Bug:</strong> ${bugNames[selectedBug]}
+                                    </div>
+                                    <div style="margin-bottom: 15px;">
+                                        <strong>Status:</strong> <span style="color: #4CAF50;">Aktif</span>
+                                    </div>
+                                    <div style="background: #333; padding: 10px; border-radius: 5px; margin-top: 15px; font-size: 14px;">
+                                        ${bugDetails[selectedBug]}
+                                    </div>
+                                    <div style="margin-top: 15px; font-size: 12px; color: #888;">
+                                        ID: BCD-${Date.now().toString().slice(-8)}
+                                    </div>
+                                </div>
+                            `;
+                        }, 500);
+                    }
+                }
+            }, 800);
+            
+            // Scroll ke hasil
+            resultSection.scrollIntoView({ behavior: 'smooth' });
+            
+            // Simpan riwayat
+            const history = JSON.parse(localStorage.getItem('bugAppHistory') || '[]');
+            history.unshift({
+                target: targetNumber,
+                bug: selectedBug,
+                timestamp: new Date().toLocaleString('id-ID')
+            });
+            
+            // Simpan maksimal 20 riwayat
+            if (history.length > 20) {
+                history.pop();
+            }
+            
+            localStorage.setItem('bugAppHistory', JSON.stringify(history));
+        });
+
+        // Support enter key untuk login
+        document.getElementById('password').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('login-btn').click();
+            }
+        });
+
+        // Support enter key untuk nomor target
+        document.getElementById('target-number').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('execute-btn').click();
+            }
+        });
+
+        // Auto-select bug pertama saat halaman utama dimuat
+        setTimeout(() => {
+            const firstBugOption = document.querySelector('.bug-option');
+            if (firstBugOption) {
+                firstBugOption.click();
+            }
+        }, 100);
+    </script>
+</body>
+</html>
